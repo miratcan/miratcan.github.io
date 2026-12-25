@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Baller 2</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='6' r='4' fill='%23b18cff'/><rect x='2' y='13' width='12' height='2' rx='1' fill='%23ff5fb3'/></svg>" />
+    <script type="module" crossorigin src="/baller/assets/index-B5THUnQV.js"></script>
+    <link rel="stylesheet" crossorigin href="/baller/assets/index-Dus9dM9i.css">
+  </head>
+  <body>
+    <!-- Look: PoopTracker's (FastTracker 2 on brushed metal), see style.css. -->
+    <header class="top">
+      <!-- Transport: the loop is tweak a setting, watch; it stays in view while the panel scrolls. -->
+      <fieldset class="transport">
+        <legend>OYNATMA</legend>
+        <button id="play" class="primary">► Oynat</button>
+        <span id="time" class="readout">0:00 / 0:00</span>
+        <input id="seek" type="range" min="0" max="1000" value="0" aria-label="Oynatma konumu" />
+      </fieldset>
+      <h1>Baller 2</h1>
+    </header>
+
+    <div class="work">
+    <aside class="panel">
+
+      <!-- Controls are made from src/web/settings.ts into the [data-slot] places (src/web/panel.ts).
+           Sections, their order and what is open live here. -->
+      <details class="group" open>
+        <summary>SARKI</summary>
+        <div class="group-body">
+          <label class="drop" id="drop">
+            <input type="file" id="file" hidden />
+            <span id="fileName">Şarkı dosyası (MIDI) seç ya da sürükle</span>
+          </label>
+          <label class="drop drop-audio" id="audioDrop" title="Şarkının gerçek kaydı (MP3/M4A/WAV). MIDI ona hizalanır, videoda kayıt çalar.">
+            <input type="file" id="audioFile" accept="audio/*,.mp3,.m4a,.wav,.ogg,.flac" hidden />
+            <span id="audioName">Ses kaydı (isteğe bağlı): MP3 seç ya da sürükle</span>
+          </label>
+          <div class="audio-status" id="audioStatusRow" hidden>
+            <p class="hint" id="audioStatus"></p>
+            <button id="audioClear" type="button" title="Kaydı kaldır, MIDI sesine dön">Kaldır</button>
+          </div>
+          <div class="field">
+            <label for="melody">MELODI (TOP)</label>
+            <select id="melody"></select>
+          </div>
+        </div>
+      </details>
+
+      <details class="group" open>
+        <summary>SES</summary>
+        <div class="group-body" data-slot="sound"></div>
+      </details>
+
+      <details class="group" open>
+        <summary>GORUNUM</summary>
+        <div class="group-body" data-slot="look"></div>
+      </details>
+
+      <details class="group" open data-only="3d">
+        <summary>PARCACIKLAR</summary>
+        <div class="group-body" data-slot="particles"></div>
+      </details>
+
+      <details class="group" open data-only="3d">
+        <summary>KAMERA</summary>
+        <div class="group-body" data-slot="camera"></div>
+      </details>
+
+      <details class="group" open>
+        <summary>PARKUR</summary>
+        <div class="group-body" data-slot="course"></div>
+      </details>
+
+      <details class="group" open>
+        <summary>HAREKET</summary>
+        <div class="group-body" data-slot="motion"></div>
+      </details>
+
+      <details class="group" open>
+        <summary>PAYLASIM</summary>
+        <div class="group-body">
+          <div class="group-body" data-slot="share"></div>
+          <div class="field">
+            <label for="caption">ACIKLAMA VE ETIKETLER</label>
+            <textarea id="caption" rows="5" spellcheck="false"></textarea>
+            <button id="copyCaption">Kopyala</button>
+          </div>
+          <div class="group-body" data-slot="export"></div>
+          <button id="export">MP4 indir</button>
+        </div>
+      </details>
+
+      <details class="group">
+        <summary>GELISMIS</summary>
+        <div class="group-body">
+          <button id="preset" title="Bu önizlemenin bütün ayarları (hizalanmış nota zamanları dahil). Blender render'ı bu dosyayla birebir aynı sahneyi çizer.">Blender ayarı indir</button>
+          <p class="hint" id="presetHint" hidden></p>
+          <p class="hint">
+            Toplu üretim için:
+            <code>npm run render -- klasör/</code>
+          </p>
+        </div>
+      </details>
+    </aside>
+
+    <main class="stage">
+      <canvas id="canvas" width="1080" height="1920"></canvas>
+    </main>
+    </div>
+
+    <footer class="status">
+      <p class="stats" id="stats" role="status"></p>
+      <span class="keys"><kbd>Space</kbd> oynat / duraklat</span>
+    </footer>
+
+    <dialog id="exportDlg" class="export-dlg">
+      <div class="trim-bar">
+        <button id="segPlay" class="primary" title="Bölümü oynat / duraklat (Space)">► Oynat</button>
+        <span id="segTime" class="seg-time"></span>
+        <span class="trim-sep"></span>
+        <span class="seg-label">BASLANGIC</span>
+        <output id="segFromOut">0:00.0</output>
+        <button id="segFromNow" class="small" title="Başlangıcı oynatma çizgisinin olduğu yere al (I)">şimdi</button>
+        <span class="seg-label">BITIS</span>
+        <output id="segToOut">0:00.0</output>
+        <button id="segToNow" class="small" title="Bitişi oynatma çizgisinin olduğu yere al (O)">şimdi</button>
+        <span id="segLen" class="seg-len"></span>
+      </div>
+      <div class="trim-bar">
+        <label class="check" title="Kenarlar en yakın vuruşun hemen önüne oturur: döngü notanın ortasından kesilmez."><input type="checkbox" id="segSnap" checked /> VURUSA HIZALA</label>
+        <label class="check"><input type="checkbox" id="segLoop" checked /> DONGU</label>
+        <label class="check" title="1080×1920, 16 Mbit/sn. Kapalıyken 720×1280. HD render daha uzun sürer."><input type="checkbox" id="segHd" checked /> HD 1080P</label>
+        <label class="check" title="Deneysel. Her kare ışın izlenerek çizilir: cam arkasını büker, metal ve krom gerçek sahneyi yansıtır. Çok daha yavaş (gece bırakılacak iş). Krom top gece sahnesinde karanlık çıkar: misket ya da cam top seç. Yalnız 3D."><input type="checkbox" id="segTrace" /> ISIN IZLEME</label>
+        <span class="trim-fill"></span>
+        <button id="segClose">Kapat</button>
+        <button id="segAll" title="Bölüm seçimini yok sayıp bütün şarkıyı indirir">Tamamını indir</button>
+        <button id="segExport" class="primary">Bölümü indir</button>
+      </div>
+      <canvas id="segTimeline" class="timeline"></canvas>
+      <div class="trim-foot">
+        <span id="segMsg" class="hint">Kenarları sürükle, bölümü tutup kaydır, boş yerde sürükleyerek yeni bölüm çiz, tıklayınca oynatma çizgisi oraya gider. I / O: başlangıç / bitiş şimdi. TikTok için 20–40 sn iyi.</span>
+        <progress id="segProgress" max="1" value="0" hidden></progress>
+      </div>
+    </dialog>
+    <dialog id="helpDlg" class="win help-dlg" closedby="any">
+      <form method="dialog" class="win-head"><h2 id="helpTitle"></h2><button class="close" aria-label="Kapat">x</button></form>
+      <div id="helpBody" class="win-body"></div>
+    </dialog>
+    <dialog id="busy" class="win busy">
+      <div class="win-head"><h2 id="busyTitle">Parkur kuruluyor</h2></div>
+      <div class="win-body">
+        <progress id="busyBar" max="1" value="0"></progress>
+        <p id="busyDetail" class="hint"></p>
+      </div>
+    </dialog>
+  </body>
+</html>
